@@ -1,38 +1,43 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect
 import pymysql
 
 app = Flask(__name__)
 
-# MySQL Connection
-db = pymysql.connect(
-    host='db',
-    user='root',
-    password='',   # add password if any
-    database='flaskdb'
-)
 
-# Home Page
 @app.route('/')
 def home():
 
+    db = pymysql.connect(
+        host='db',
+        user='root',
+        password='root',
+        database='flaskdb'
+    )
+
     cursor = db.cursor()
 
-    # Fetch all rows
     cursor.execute("SELECT * FROM users")
 
     users = cursor.fetchall()
 
     cursor.close()
+    db.close()
 
     return render_template('index.html', users=users)
 
 
-# Save Form Data
 @app.route('/submit', methods=['POST'])
 def submit():
 
     username = request.form['username']
     email = request.form['email']
+
+    db = pymysql.connect(
+        host='db',
+        user='root',
+        password='root',
+        database='flaskdb'
+    )
 
     cursor = db.cursor()
 
@@ -43,10 +48,10 @@ def submit():
     db.commit()
 
     cursor.close()
+    db.close()
 
-    # Reload homepage
-    return home()
+    return redirect('/')
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='0.0.0.0', debug=True)
